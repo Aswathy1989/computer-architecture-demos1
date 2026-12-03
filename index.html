@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus vs Point-to-Point Interconnection</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#18243a;--muted:#62718a;--line:#dbe3ef;--blue:#315fce;--blue2:#eaf0ff;--green:#16845b;--green2:#e5f6ee;--orange:#c8790a;--orange2:#fff2dc;--red:#bd4652}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:27px 20px;background:linear-gradient(120deg,#1c3260,#315fce);color:white}header .wrap,main{max-width:1150px;margin:auto}h1{font-size:clamp(1.5rem,3vw,2.2rem);margin:0 0 6px}header p{margin:0;color:#e2eaff}
+main{padding:22px 16px 42px}.intro,.panel{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px #1a31500a}.intro{padding:15px 18px;line-height:1.55;margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tab{background:#e7edf7;color:#253653}.tab.active{background:var(--blue);color:white}
+.panel{padding:17px;margin-bottom:16px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h2{font-size:1.08rem;margin:0 0 12px}h3{font-size:.95rem;margin:17px 0 8px}
+button,select{font:inherit}button{border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#e9eef7;color:#263752}button.green{background:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}select{padding:9px;border:1px solid #cbd5e1;border-radius:8px;background:white}
+.diagram{border:1px dashed #d4deeb;border-radius:12px;background:linear-gradient(#fff,#fafcff);overflow:auto;padding:8px;margin-top:12px}
+svg{display:block;width:100%;min-width:650px;height:auto}.device{fill:#edf2fb;stroke:#7890b4;stroke-width:2}.deviceText{fill:#263a5b;font-size:15px;font-weight:700;text-anchor:middle}.smallText{fill:#64748b;font-size:12px;text-anchor:middle}
+.busline{stroke:#315fce;stroke-width:7;stroke-linecap:round}.tap{stroke:#315fce;stroke-width:3}.link{stroke:#9aabc4;stroke-width:5;stroke-linecap:round}.activeLine{stroke:#18a36f!important;stroke-width:8!important;stroke-dasharray:10 6;animation:dash 1s linear infinite}.activeNode{fill:#dcf8eb;stroke:#16845b;stroke-width:3}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.info{padding:12px;border-radius:9px;background:var(--blue2);color:#25468f;line-height:1.5;font-size:.9rem;margin-top:12px;min-height:48px}.info.good{background:var(--green2);color:#116344}.info.warn{background:var(--orange2);color:#88500a}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:#f6f8fc;border-radius:10px;padding:13px}.card strong{display:block;margin-bottom:5px}.card p{font-size:.88rem;line-height:1.5;margin:4px 0;color:#4d5b72}
+.steps{margin:12px 0 0;padding-left:21px;color:#48566d;line-height:1.65;font-size:.9rem}.steps li.current{font-weight:750;color:var(--orange)}
+.queue{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{padding:6px 10px;border-radius:20px;background:#edf1f7;color:#46546b;font-size:.8rem}.chip.done{background:var(--green2);color:var(--green)}.chip.now{background:var(--orange2);color:#925600}
+.hidden{display:none!important}.foot{font-size:.82rem;color:var(--muted);line-height:1.5}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Computer Interconnection Explorer</h1><p>Explore how components communicate using a shared bus and dedicated point-to-point links.</p></div></header>
+<main>
+<section class="intro">
+A computer interconnection structure provides communication paths among components such as the <strong>CPU, main memory and I/O modules</strong>. This interactive lesson compares two common approaches: a <strong>bus interconnection</strong>, where devices share a communication path, and a <strong>point-to-point interconnection</strong>, where devices have dedicated links.
+</section>
+<div class="tabs">
+<button class="tab active" id="busTab">Bus interconnection</button>
+<button class="tab" id="p2pTab">Point-to-point interconnection</button>
+</div>
+
+<section class="panel" id="busPanel">
+<div class="topline"><h2>1. Bus interconnection</h2><div class="controls">
+<label for="busFrom" class="foot">Sender</label><select id="busFrom"><option>CPU</option><option>Memory</option><option>I/O Module</option></select>
+<label for="busTo" class="foot">Receiver</label><select id="busTo"><option>Memory</option><option>I/O Module</option><option>CPU</option></select>
+<button id="busSend">Send data</button><button id="busReset" class="secondary">Reset</button>
+</div></div>
+<div class="diagram">
+<svg viewBox="0 0 900 330" role="img" aria-label="CPU, memory and I O module connected to a shared system bus">
+<rect class="device" id="busCPU" x="65" y="28" width="170" height="72" rx="12"/><text class="deviceText" x="150" y="70">CPU</text>
+<rect class="device" id="busMEM" x="365" y="28" width="170" height="72" rx="12"/><text class="deviceText" x="450" y="70">Main Memory</text>
+<rect class="device" id="busIO" x="665" y="28" width="170" height="72" rx="12"/><text class="deviceText" x="750" y="70">I/O Module</text>
+<path class="tap" d="M150 100 V174 M450 100 V174 M750 100 V174"/>
+<path class="busline" id="sharedBus" d="M90 174 H810"/>
+<text class="deviceText" x="450" y="215">Shared system bus</text>
+<text class="smallText" x="450" y="242">Address • Data • Control signals</text>
+<text class="smallText" x="450" y="290">All connected devices use the same communication path</text>
+</svg>
+</div>
+<div class="info" id="busInfo">Choose a sender and receiver, then select Send data to observe a transfer over the shared bus.</div>
+<div class="queue" id="busSequence"><span class="chip">1. Sender requests bus</span><span class="chip">2. Bus is granted</span><span class="chip">3. Data travels on shared bus</span><span class="chip">4. Receiver accepts data</span></div>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><strong>How it works</strong><p>All components are connected to a common set of communication lines. A sender places the address and data on the bus, and the selected receiver responds.</p></div>
+<div class="card"><strong>Important point: Bus arbitration</strong><p>If multiple devices request the bus at the same time, an arbitration mechanism decides which device can use it. Usually, only one transfer uses the shared bus at a time.</p></div>
+</div>
+</section>
+
+<section class="panel hidden" id="p2pPanel">
+<div class="topline"><h2>2. Point-to-point interconnection</h2><div class="controls">
+<label for="pFrom" class="foot">Sender</label><select id="pFrom"><option>CPU</option><option>Memory</option><option>I/O Module</option></select>
+<label for="pTo" class="foot">Receiver</label><select id="pTo"><option>Memory</option><option>I/O Module</option><option>CPU</option></select>
+<button id="pSend">Send data</button><button id="pReset" class="secondary">Reset</button>
+</div></div>
+<div class="diagram">
+<svg viewBox="0 0 900 350" role="img" aria-label="CPU, memory and I O module connected by dedicated point to point links">
+<rect class="device" id="pCPU" x="65" y="28" width="170" height="72" rx="12"/><text class="deviceText" x="150" y="70">CPU</text>
+<rect class="device" id="pMEM" x="365" y="28" width="170" height="72" rx="12"/><text class="deviceText" x="450" y="70">Main Memory</text>
+<rect class="device" id="pIO" x="665" y="28" width="170" height="72" rx="12"/><text class="deviceText" x="750" y="70">I/O Module</text>
+<path class="link" id="linkCM" d="M150 100 V155 H450 V100"/>
+<path class="link" id="linkCI" d="M150 100 V245 H750 V100"/>
+<path class="link" id="linkMI" d="M450 100 V195 H750 V100"/>
+<text class="smallText" x="300" y="145">Dedicated link</text><text class="smallText" x="450" y="280">Separate communication paths between device pairs</text>
+</svg>
+</div>
+<div class="info" id="pInfo">Choose a sender and receiver, then select Send data. Only their dedicated link will be highlighted.</div>
+<div class="queue" id="pSequence"><span class="chip">1. Sender selects destination</span><span class="chip">2. Dedicated link carries data</span><span class="chip">3. Receiver accepts data</span></div>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><strong>How it works</strong><p>Each connected pair of components communicates through a dedicated link. Data does not need to travel over one common shared bus.</p></div>
+<div class="card"><strong>Important point: Parallel transfers</strong><p>Separate links can allow multiple transfers to occur at the same time, provided the transfers use different links and the system supports them.</p></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>3. Compare the two interconnection methods</h2>
+<div class="grid2">
+<div class="card"><strong>Bus interconnection</strong><p>• Shared communication medium</p><p>• Requires bus arbitration when requests compete</p><p>• Simple structure with fewer communication paths</p><p>• Shared bus bandwidth can become a bottleneck</p></div>
+<div class="card"><strong>Point-to-point interconnection</strong><p>• Dedicated links between components</p><p>• No competition for a single shared link between unrelated pairs</p><p>• Can support simultaneous transfers on separate links</p><p>• More links and more complex connection design may be required</p></div>
+</div>
+<p class="foot">Note: These are conceptual diagrams. Real systems may use switches, crossbars, hierarchical buses, or high-speed serial links. A point-to-point topology does not necessarily mean every device is directly connected to every other device.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function show(which){
+ const bus=which==='bus';
+ $('busPanel').classList.toggle('hidden',!bus);$('p2pPanel').classList.toggle('hidden',bus);
+ $('busTab').classList.toggle('active',bus);$('p2pTab').classList.toggle('active',!bus);
+}
+$('busTab').onclick=()=>show('bus');$('p2pTab').onclick=()=>show('p2p');
+const ids={CPU:'CPU',Memory:'MEM','I/O Module':'IO'};
+const names=['CPU','Memory','I/O Module'];
+function sequence(container,labels,active){
+ container.innerHTML='';
+ labels.forEach((s,i)=>{const el=document.createElement('span');el.className='chip'+(i<active?' done':i===active?' now':'');el.textContent=(i+1)+'. '+s;container.appendChild(el);});
+}
+function validPair(a,b,info){if(a===b){info.textContent='Choose two different components for a data transfer.';info.className='info warn';return false;}return true;}
+$('busSend').onclick=()=>{
+ const a=$('busFrom').value,b=$('busTo').value,info=$('busInfo');
+ if(!validPair(a,b,info))return;
+ document.querySelectorAll('#busPanel .device').forEach(e=>e.classList.remove('activeNode'));
+ document.querySelectorAll('#busPanel .tap').forEach(e=>e.classList.remove('activeLine'));
+ $( 'bus'+ids[a]).classList.add('activeNode');$('bus'+ids[b]).classList.add('activeNode');
+ $('sharedBus').classList.add('activeLine');
+ sequence($('busSequence'),['Sender requests bus','Bus is granted','Data travels on shared bus','Receiver accepts data'],4);
+ info.textContent=`Transfer: ${a} → ${b}. ${a} requests control of the shared bus. After the bus is granted, the sender places the required address, data and control signals on the bus. ${b} receives the data. The highlighted line is shared by all devices.`;
+ info.className='info good';
+};
+$('busReset').onclick=()=>{
+ document.querySelectorAll('#busPanel .device').forEach(e=>e.classList.remove('activeNode'));
+ $('sharedBus').classList.remove('activeLine');
+ sequence($('busSequence'),['Sender requests bus','Bus is granted','Data travels on shared bus','Receiver accepts data'],0);
+ $('busInfo').textContent='Choose a sender and receiver, then select Send data to observe a transfer over the shared bus.';
+ $('busInfo').className='info';
+};
+function linkFor(a,b){const pair=[a,b].sort().join('|');return {'CPU|Memory':'linkCM','CPU|I/O Module':'linkCI','I/O Module|Memory':'linkMI'}[pair];}
+$('pSend').onclick=()=>{
+ const a=$('pFrom').value,b=$('pTo').value,info=$('pInfo');
+ if(!validPair(a,b,info))return;
+ document.querySelectorAll('#p2pPanel .device').forEach(e=>e.classList.remove('activeNode'));
+ document.querySelectorAll('#p2pPanel .link').forEach(e=>e.classList.remove('activeLine'));
+ $('p'+ids[a]).classList.add('activeNode');$('p'+ids[b]).classList.add('activeNode');
+ $(linkFor(a,b)).classList.add('activeLine');
+ sequence($('pSequence'),['Sender selects destination','Dedicated link carries data','Receiver accepts data'],3);
+ info.textContent=`Transfer: ${a} → ${b}. The dedicated point-to-point link between these two components carries the data. Other links remain available for separate transfers, subject to system capabilities.`;
+ info.className='info good';
+};
+$('pReset').onclick=()=>{
+ document.querySelectorAll('#p2pPanel .device').forEach(e=>e.classList.remove('activeNode'));
+ document.querySelectorAll('#p2pPanel .link').forEach(e=>e.classList.remove('activeLine'));
+ sequence($('pSequence'),['Sender selects destination','Dedicated link carries data','Receiver accepts data'],0);
+ $('pInfo').textContent='Choose a sender and receiver, then select Send data. Only their dedicated link will be highlighted.';
+ $('pInfo').className='info';
+};
+</script>
+</body>
+</html>
